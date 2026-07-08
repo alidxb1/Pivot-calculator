@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>Pivot Point Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            padding: 16px;
+            color: #1a1a2e;
+        }
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 24px 20px 30px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #0f172a;
+        }
+        .header h1 span {
+            background: #2563eb;
+            padding: 2px 14px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-left: 8px;
+        }
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            font-size: 13px;
+            margin: 10px 0 4px;
+            color: #1e293b;
+            font-weight: 500;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .dot-blue {
+            background: #2563eb;
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .dot-green {
+            background: #059669;
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .dot-red {
+            background: #dc2626;
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 10px;
+            background: #f8fafc;
+            padding: 16px 14px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 18px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .input-group label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 3px;
+        }
+        .input-group input,
+        .input-group select {
+            padding: 8px 10px;
+            border: 1px solid #d1d9e6;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            background: #ffffff;
+            color: #0f172a;
+            transition: 0.2s;
+            width: 100%;
+            min-height: 42px;
+        }
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: 2px solid #2563eb;
+            border-color: transparent;
+        }
+        .input-group input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .input-group input[type="number"]::-webkit-outer-spin-button,
+        .input-group input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+        .i13-bar {
+            background: #f1f5f9;
+            padding: 10px 18px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-left: 4px solid #2563eb;
+        }
+        .i13-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .i13-value {
+            font-size: 18px;
+            font-weight: 800;
+            color: #2563eb;
+            background: #ffffff;
+            padding: 2px 16px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+        }
+        .i13-note {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 400;
+        }
+        .table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            margin-top: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 400px;
+        }
+        th {
+            background: #f1f5f9;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #1e293b;
+            padding: 12px 10px;
+            border-bottom: 2px solid #cbd5e1;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+        th:first-child {
+            text-align: left;
+            padding-left: 16px;
+        }
+        td {
+            padding: 10px 10px;
+            border-bottom: 1px solid #eef2f6;
+            text-align: center;
+            vertical-align: middle;
+            font-weight: 600;
+        }
+        td:first-child {
+            text-align: left;
+            padding-left: 16px;
+            font-weight: 700;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .resistance {
+            background: #eff6ff;
+        }
+        .resistance td:first-child {
+            color: #1e40af;
+        }
+        .resistance .num-cell {
+            color: #1e40af;
+        }
+        .pivot {
+            background: #d1fae5 !important;
+            border-top: 3px solid #059669 !important;
+            border-bottom: 3px solid #059669 !important;
+        }
+        .pivot td:first-child {
+            color: #065f46 !important;
+            font-size: 15px !important;
+            font-weight: 800 !important;
+        }
+        .pivot .num-cell {
+            color: #065f46 !important;
+            font-weight: 700 !important;
+        }
+        .pivot .broker-placeholder {
+            color: #94a3b8 !important;
+        }
+        .support {
+            background: #fef2f2;
+        }
+        .support td:first-child {
+            color: #991b1b;
+        }
+        .support .num-cell {
+            color: #991b1b;
+        }
+        .row-hidden {
+            display: none;
+        }
+        .level-name {
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .num-cell {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.3px;
+        }
+        .broker-input {
+            width: 80px;
+            padding: 5px 8px;
+            border: 2px solid #d1d9e6;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+            text-align: center;
+            background: #ffffff;
+            transition: 0.2s;
+            min-height: 36px;
+            color: #0f172a;
+        }
+        .broker-input:focus {
+            outline: 2px solid #2563eb;
+            border-color: transparent;
+        }
+        .broker-input:disabled {
+            background: #f1f5f9;
+            color: #94a3b8;
+            border-color: #e2e8f0;
+        }
+        .broker-placeholder {
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .flex-row {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+            align-items: center;
+        }
+        .broker-note {
+            font-size: 12px;
+            color: #64748b;
+            background: #f8fafc;
+            padding: 6px 14px;
+            border-radius: 30px;
+            border: 1px solid #e2e8f0;
+            font-weight: 500;
+        }
+        .broker-note span {
+            font-weight: 700;
+            color: #2563eb;
+        }
+        .text-muted {
+            color: #94a3b8;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 16px;
+            border-top: 1px solid #eef2f6;
+            padding-top: 16px;
+            font-weight: 500;
+        }
+        @media (max-width: 640px) {
+            body {
+                padding: 8px;
+            }
+            .container {
+                padding: 14px 10px 20px;
+            }
+            .input-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+                padding: 12px 10px;
+            }
+            .input-group label {
+                font-size: 10px;
+            }
+            .input-group input,
+            .input-group select {
+                font-size: 14px;
+                padding: 6px 8px;
+                min-height: 36px;
+            }
+            th {
+                font-size: 10px;
+                padding: 8px 6px;
+            }
+            td {
+                padding: 8px 6px;
+                font-size: 12px;
+            }
+            .level-name {
+                font-size: 12px;
+                padding-left: 6px !important;
+            }
+            .num-cell {
+                font-size: 12px;
+            }
+            .broker-input {
+                width: 60px;
+                font-size: 12px;
+                padding: 3px 4px;
+                min-height: 30px;
+            }
+            table {
+                min-width: 340px;
+                font-size: 12px;
+            }
+            .i13-bar {
+                padding: 8px 14px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .i13-value {
+                font-size: 16px;
+            }
+            .pivot td:first-child {
+                font-size: 13px !important;
+            }
+        }
+        @media (max-width: 400px) {
+            .input-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .broker-input {
+                width: 50px;
+                font-size: 11px;
+            }
+            table {
+                min-width: 290px;
+                font-size: 11px;
+            }
+        }
+        .table-wrap::-webkit-scrollbar {
+            height: 6px;
+        }
+        .table-wrap::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        .table-wrap::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="app">
+        <div class="header">
+            <h1>📊 Pivot Calculator <span>Classic</span></h1>
+            <div class="legend">
+                <span class="legend-item"><span class="dot-blue"></span> Resistance</span>
+                <span class="legend-item"><span class="dot-green"></span> Pivot Point</span>
+                <span class="legend-item"><span class="dot-red"></span> Support</span>
+            </div>
+        </div>
+
+        <div class="input-grid">
+            <div class="input-group">
+                <label>Open</label>
+                <input type="number" id="openInput" step="any" value="4266.71" />
+            </div>
+            <div class="input-group">
+                <label>High</label>
+                <input type="number" id="highInput" step="any" value="4329.88" />
+            </div>
+            <div class="input-group">
+                <label>Low</label>
+                <input type="number" id="lowInput" step="any" value="4201.38" />
+            </div>
+            <div class="input-group">
+                <label>Close</label>
+                <input type="number" id="closeInput" step="any" value="4207.38" />
+            </div>
+            <div class="input-group">
+                <label>Decimals</label>
+                <select id="decimalsInput">
+                    <option value="0">0</option>
+                    <option value="1">1</option>
+                    <option value="2" selected>2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Levels</label>
+                <select id="levelsInput">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10" selected>10</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="i13-bar">
+            <span class="i13-label">
+                🔑 I13 Value
+                <span class="i13-note">(Minimum Level ≥ LOW minus LOW)</span>
+            </span>
+            <span class="i13-value" id="i13Display">—</span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="text-align:left;padding-left:16px;">LEVEL</th>
+                        <th>CLASSIC</th>
+                        <th>Adjustment</th>
+                        <th>Broker Value</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="flex-row">
+            <span class="broker-note">✏️ <span>Broker Values</span> are auto-calculated — edit to override</span>
+            <span style="font-size:12px;color:#94a3b8;font-weight:500;">Levels: <span id="levelCountDisplay">10</span></span>
+        </div>
+        <div class="text-muted">
+            Enter OHLC values &bull; Classic method &bull; Levels 1–10
+        </div>
+    </div>
+
+    <script>
+        const openInput = document.getElementById('openInput');
+        const highInput = document.getElementById('highInput');
+        const lowInput = document.getElementById('lowInput');
+        const closeInput = document.getElementById('closeInput');
+        const decimalsInput = document.getElementById('decimalsInput');
+        const levelsInput = document.getElementById('levelsInput');
+        const tbody = document.getElementById('tableBody');
+        const i13Display = document.getElementById('i13Display');
+        const levelCountDisplay = document.getElementById('levelCountDisplay');
+
+        const LEVEL_NAMES = [
+            'R10', 'R9', 'R8', 'R7', 'R6', 'R5', 'R4', 'R3', 'R2', 'R1',
+            'PP',
+            'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10'
+        ];
+
+        const R10_IDX = 0, R9_IDX = 1, R8_IDX = 2, R7_IDX = 3, R6_IDX = 4, R5_IDX = 5, R4_IDX = 6, R3_IDX = 7, R2_IDX = 8, R1_IDX = 9;
+        const PP_IDX = 10;
+        const S1_IDX = 11, S2_IDX = 12, S3_IDX = 13, S4_IDX = 14, S5_IDX = 15, S6_IDX = 16, S7_IDX = 17, S8_IDX = 18, S9_IDX = 19, S10_IDX = 20;
+
+        let classic = new Array(21).fill(0);
+        let corrected = new Array(21).fill(0);
+        let adjustment = new Array(21).fill(0);
+        let broker = new Array(21).fill(0);
+        let i13 = 0;
+
+        function round(val, dec) {
+            const f = Math.pow(10, dec);
+            return Math.round(val * f) / f;
+        }
+
+        function getDec() { return parseInt(decimalsInput.value, 10); }
+        function getLevels() { return parseInt(levelsInput.value, 10); }
+
+        function getOHLC() {
+            return {
+                open: parseFloat(openInput.value) || 0,
+                high: parseFloat(highInput.value) || 0,
+                low: parseFloat(lowInput.value) || 0,
+                close: parseFloat(closeInput.value) || 0,
+            };
+        }
+
+        function computeClassic(o, h, l, c, dec) {
+            const pp = round((h + l + c) / 3, dec);
+            const range = h - l;
+            const vals = new Array(21).fill(0);
+            vals[R10_IDX] = round(pp + 9 * range, dec);
+            vals[R9_IDX] = round(pp + 8 * range, dec);
+            vals[R8_IDX] = round(pp + 7 * range, dec);
+            vals[R7_IDX] = round(pp + 6 * range, dec);
+            vals[R6_IDX] = round(pp + 5 * range, dec);
+            vals[R5_IDX] = round(pp + 4 * range, dec);
+            vals[R4_IDX] = round(pp + 3 * range, dec);
+            vals[R3_IDX] = round(h + 2 * (pp - l), dec);
+            vals[R2_IDX] = round(pp + range, dec);
+            vals[R1_IDX] = round(2 * pp - l, dec);
+            vals[PP_IDX] = pp;
+            vals[S1_IDX] = round(2 * pp - h, dec);
+            vals[S2_IDX] = round(pp - range, dec);
+            vals[S3_IDX] = round(l - 2 * (h - pp), dec);
+            vals[S4_IDX] = round(pp - 3 * range, dec);
+            vals[S5_IDX] = round(pp - 4 * range, dec);
+            vals[S6_IDX] = round(pp - 5 * range, dec);
+            vals[S7_IDX] = round(pp - 6 * range, dec);
+            vals[S8_IDX] = round(pp - 7 * range, dec);
+            vals[S9_IDX] = round(pp - 8 * range, dec);
+            vals[S10_IDX] = round(pp - 9 * range, dec);
+            return vals;
+        }
+
+        function computeI13(classicVals, low, dec) {
+            const candidates = [];
+            if (classicVals[PP_IDX] >= low) candidates.push(classicVals[PP_IDX]);
+            for (let i = S1_IDX; i <= S10_IDX; i++) {
+                if (classicVals[i] >= low) candidates.push(classicVals[i]);
+            }
+            if (candidates.length === 0) return 0;
+            const minVal = Math.min(...candidates);
+            return round(minVal - low, dec);
+        }
+
+        function computeCorrected(classicVals, i13Val, dec) {
+            return classicVals.map(v => round(v - i13Val, dec));
+        }
+
+        function computeKandL(correctedVals, dec) {
+            const K = new Array(21).fill(0);
+            const L = new Array(21).fill(0);
+            K[R3_IDX] = correctedVals[R3_IDX];
+            K[R2_IDX] = correctedVals[R2_IDX];
+            K[R1_IDX] = correctedVals[R1_IDX];
+            K[PP_IDX] = correctedVals[PP_IDX];
+            K[S1_IDX] = correctedVals[S1_IDX];
+            K[S2_IDX] = correctedVals[S2_IDX];
+            K[S3_IDX] = correctedVals[S3_IDX];
+            L[R3_IDX] = round(K[R3_IDX] - K[R2_IDX], dec);
+            L[R2_IDX] = round(K[R2_IDX] - K[R1_IDX], dec);
+            L[R1_IDX] = round(K[R1_IDX] - K[PP_IDX], dec);
+            L[S1_IDX] = round(K[PP_IDX] - K[S1_IDX], dec);
+            L[S2_IDX] = round(K[S1_IDX] - K[S2_IDX], dec);
+            L[S3_IDX] = round(K[S2_IDX] - K[S3_IDX], dec);
+            L[R10_IDX] = L[S1_IDX];
+            L[R9_IDX] = L[S2_IDX];
+            L[R8_IDX] = L[S1_IDX];
+            L[R7_IDX] = L[S2_IDX];
+            L[R6_IDX] = L[S1_IDX];
+            L[R5_IDX] = L[S2_IDX];
+            L[R4_IDX] = L[S3_IDX];
+            K[R4_IDX] = round(K[R3_IDX] + L[R4_IDX], dec);
+            K[R5_IDX] = round(K[R4_IDX] + L[R5_IDX], dec);
+            K[R6_IDX] = round(K[R5_IDX] + L[R6_IDX], dec);
+            K[R7_IDX] = round(K[R6_IDX] + L[R7_IDX], dec);
+            K[R8_IDX] = round(K[R7_IDX] + L[R8_IDX], dec);
+            K[R9_IDX] = round(K[R8_IDX] + L[R9_IDX], dec);
+            K[R10_IDX] = round(K[R9_IDX] + L[R10_IDX], dec);
+            L[S4_IDX] = L[S2_IDX];
+            L[S5_IDX] = L[S3_IDX];
+            L[S6_IDX] = L[S2_IDX];
+            L[S7_IDX] = L[S3_IDX];
+            L[S8_IDX] = L[S2_IDX];
+            L[S9_IDX] = L[S3_IDX];
+            L[S10_IDX] = L[S2_IDX];
+            K[S4_IDX] = round(K[S3_IDX] - L[S4_IDX], dec);
+            K[S5_IDX] = round(K[S4_IDX] - L[S5_IDX], dec);
+            K[S6_IDX] = round(K[S5_IDX] - L[S6_IDX], dec);
+            K[S7_IDX] = round(K[S6_IDX] - L[S7_IDX], dec);
+            K[S8_IDX] = round(K[S7_IDX] - L[S8_IDX], dec);
+            K[S9_IDX] = round(K[S8_IDX] - L[S9_IDX], dec);
+            K[S10_IDX] = round(K[S9_IDX] - L[S10_IDX], dec);
+            return { K, L };
+        }
+
+        function recalculate() {
+            const o = getOHLC().open;
+            const h = getOHLC().high;
+            const l = getOHLC().low;
+            const c = getOHLC().close;
+            const dec = getDec();
+            const levels = getLevels();
+            classic = computeClassic(o, h, l, c, dec);
+            i13 = computeI13(classic, l, dec);
+            i13Display.textContent = i13.toFixed(dec);
+            corrected = computeCorrected(classic, i13, dec);
+            const result = computeKandL(corrected, dec);
+            adjustment = result.K;
+            broker = result.L;
+            levelCountDisplay.textContent = levels;
+            renderTable(levels, dec);
+        }
+
+        function renderTable(levels, dec) {
+            let html = '';
+            for (let i = 0; i <= R1_IDX; i++) {
+                const name = LEVEL_NAMES[i];
+                const levelNum = R1_IDX - i + 1;
+                const isVisible = levelNum <= levels;
+                html += buildRow(name, classic[i], adjustment[i], broker[i], 'resistance', isVisible, dec, i);
+            }
+            const ppVisible = levels >= 1;
+            html += buildRow('PP', classic[PP_IDX], adjustment[PP_IDX], null, 'pivot', ppVisible, dec, PP_IDX);
+            for (let i = S1_IDX; i <= S10_IDX; i++) {
+                const name = LEVEL_NAMES[i];
+                const levelNum = i - S1_IDX + 1;
+                const isVisible = levelNum <= levels;
+                html += buildRow(name, classic[i], adjustment[i], broker[i], 'support', isVisible, dec, i);
+            }
+            tbody.innerHTML = html;
+            document.querySelectorAll('.broker-input').forEach(input => {
+                const idx = parseInt(input.dataset.idx, 10);
+                if (idx === PP_IDX) {
+                    input.disabled = true;
+                } else {
+                    input.disabled = false;
+                }
+                input.addEventListener('input', function(e) {
+                    const val = parseFloat(this.value);
+                    if (!isNaN(val)) {
+                        const idx2 = parseInt(this.dataset.idx, 10);
+                        broker[idx2] = val;
+                        recomputeKFromL();
+                        const dec2 = getDec();
+                        const levels2 = getLevels();
+                        renderTable(levels2, dec2);
+                    }
+                });
+            });
+        }
+
+        function recomputeKFromL() {
+            const dec = getDec();
+            const K = new Array(21).fill(0);
+            const L = broker;
+            K[R3_IDX] = corrected[R3_IDX];
+            K[R2_IDX] = corrected[R2_IDX];
+            K[R1_IDX] = corrected[R1_IDX];
+            K[PP_IDX] = corrected[PP_IDX];
+            K[S1_IDX] = corrected[S1_IDX];
+            K[S2_IDX] = corrected[S2_IDX];
+            K[S3_IDX] = corrected[S3_IDX];
+            K[R4_IDX] = round(K[R3_IDX] + L[R4_IDX], dec);
+            K[R5_IDX] = round(K[R4_IDX] + L[R5_IDX], dec);
+            K[R6_IDX] = round(K[R5_IDX] + L[R6_IDX], dec);
+            K[R7_IDX] = round(K[R6_IDX] + L[R7_IDX], dec);
+            K[R8_IDX] = round(K[R7_IDX] + L[R8_IDX], dec);
+            K[R9_IDX] = round(K[R8_IDX] + L[R9_IDX], dec);
+            K[R10_IDX] = round(K[R9_IDX] + L[R10_IDX], dec);
+            K[S4_IDX] = round(K[S3_IDX] - L[S4_IDX], dec);
+            K[S5_IDX] = round(K[S4_IDX] - L[S5_IDX], dec);
+            K[S6_IDX] = round(K[S5_IDX] - L[S6_IDX], dec);
+            K[S7_IDX] = round(K[S6_IDX] - L[S7_IDX], dec);
+            K[S8_IDX] = round(K[S7_IDX] - L[S8_IDX], dec);
+            K[S9_IDX] = round(K[S8_IDX] - L[S9_IDX], dec);
+            K[S10_IDX] = round(K[S9_IDX] - L[S10_IDX], dec);
+            adjustment = K;
+        }
+
+        function buildRow(name, classicVal, adjVal, brokerVal, cls, visible, dec, idx) {
+            const hidden = visible ? '' : ' row-hidden';
+            let brokerHtml;
+            if (brokerVal !== null && brokerVal !== undefined) {
+                brokerHtml = `<input type="number" step="any" class="broker-input" data-idx="${idx}" value="${brokerVal.toFixed(dec)}" />`;
+            } else {
+                brokerHtml = `<span class="broker-placeholder">—</span>`;
+            }
+            return `
+                <tr class="${cls}${hidden}">
+                    <td class="level-name">${name}</td>
+                    <td class="num-cell">${classicVal.toFixed(dec)}</td>
+                    <td class="num-cell">${adjVal.toFixed(dec)}</td>
+                    <td>${brokerHtml}</td>
+                </tr>
+            `;
+        }
+
+        [openInput, highInput, lowInput, closeInput, decimalsInput, levelsInput].forEach(el => {
+            el.addEventListener('input', recalculate);
+            el.addEventListener('change', recalculate);
+        });
+
+        recalculate();
+    </script>
+
+</body>
+</html>
